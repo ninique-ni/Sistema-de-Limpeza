@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .btn-small { padding: 6px 12px; border-radius: 6px; border: none; font-size: 0.85rem; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    .btn-edit { background-color: #333; color: #fff; border: 1px solid #555; }
+    .btn-edit:hover { background-color: #444; }
+    .btn-delete { background-color: rgba(255, 107, 107, 0.1); color: #ff6b6b; border: 1px solid #ff6b6b; }
+    .btn-delete:hover { background-color: #ff6b6b; color: #000; }
+    .btn-save { background-color: #145a42; color: #fff; }
+    .btn-cancel { background-color: #555; color: #fff; }
+    
+    .edit-row { display: none; background-color: #1a1a1a; }
+    .edit-row td { padding: 15px; border-bottom: 2px solid #145a42; }
+</style>
+
+<h2>Achados, Perdidos e Chaves</h2>
+
+<!-- FORMULÁRIO: Apenas Admin vê -->
+{% if role == 'admin' %}
+<div style="background: #111; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #333;">
+    <h3>Registrar Novo Item</h3>
+    <form method="POST" action="{{ url_for('perdidos') }}" style="display: flex; flex-direction: column; gap: 15px;">
+        
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px;">
+                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.9rem;">O que foi encontrado?</label>
+                <input type="text" name="item" placeholder="Ex: Chave, Carteira..." required 
+                       style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 6px;">
+            </div>
+            
+            <div style="flex: 1; min-width: 200px;">
+                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.9rem;">Onde foi encontrado?</label>
+                <input type="text" name="local_encontrado" placeholder="Ex: Banheiro Bloco A..." required 
+                       style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 6px;">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px;">
+                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.9rem;">Quem deixou / entregou?</label>
+                <input type="text" name="quem_entregou" placeholder="Nome de quem achou ou entregou" required 
+                       style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 6px;">
+            </div>
+            
+            <div style="flex: 1; min-width: 200px;">
+                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.9rem;">Data e Hora entregue na CAE</label>
+                <input type="datetime-local" name="data_entrega_cae" required 
+                       style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 6px;">
+            </div>
+        </div>
+        
+        <div>
+            <button type="submit" class="btn" style="width: 200px; padding: 12px;">Registrar Achado</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<!-- TABELA DE ITENS -->
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Local Encontrado</th>
+                <th>Quem Entregou</th>
+                <th>Entrega na CAE</th>
+                <th>Status</th>
+                {% if role == 'admin' %}<th style="text-align: center;">Ações</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in itens %}
+            
+            <!-- LINHA NORMAL -->
+            <tr id="row-normal-{{ p.id }}">
+                <td style="font-weight: bold; color: #f5a623;">{{ p.item }}</td>
+                <td>{{ p.local_encontrado }}</td>
+                <td>{{ p.quem_entregou }}</td>
+                <td style="color: #4caf50; font-size: 0.9rem;">
+                    {{ p.data_entrega_cae.replace('T', ' ') }}
+                </td>
+                <td>
+                    <span class="badge bg-concluido">{{ p.status }}</span>
+                </td>
+                
+                <!-- AÇÕES: Apenas Admin vê -->
+                {% if role == 'admin' %}
+                <td style="text-align: center; white-space: nowrap;">
+                    <button class="btn-small btn-edit" onclick="toggleEditPerdido({{ p.id }}, true)">✏️ Editar</button>
+                    <form method="POST" action="{{ url_for('excluir_perdido', id=p.id) }}" onsubmit="return confirm('Excluir este item permanentemente?');" style="display: inline-block; margin-left: 5px;">
+                        <button type="submit" class="btn-small btn-delete">🗑️ Excluir</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+
+            <!-- LINHA DE EDIÇÃO: Apenas Admin vê -->
+            {% if role == 'admin' %}
+            <tr id="row-edit-{{ p.id }}" class="edit-row">
+                <td colspan="6">
+                    <form method="POST" action="{{ url_for('editar_perdido', id=p.id) }}">
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+                            
+                            <div style="flex: 1; min-width: 150px;">
+                                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.85rem;">Editar Item:</label>
+                                <input type="text" name="item" value="{{ p.item }}" required style="width: 100%; padding: 8px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px;">
+                            </div>
+                            
+                            <div style="flex: 1; min-width: 150px;">
+                                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.85rem;">Editar Local:</label>
+                                <input type="text" name="local_encontrado" value="{{ p.local_encontrado }}" required style="width: 100%; padding: 8px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px;">
+                            </div>
+
+                            <div style="flex: 1; min-width: 150px;">
+                                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.85rem;">Quem Entregou:</label>
+                                <input type="text" name="quem_entregou" value="{{ p.quem_entregou }}" required style="width: 100%; padding: 8px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px;">
+                            </div>
+
+                            <div style="flex: 1; min-width: 150px;">
+                                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.85rem;">Data/Hora CAE:</label>
+                                <input type="datetime-local" name="data_entrega_cae" value="{{ p.data_entrega_cae }}" required style="width: 100%; padding: 8px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px;">
+                            </div>
+                            
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn-small btn-save">Salvar</button>
+                                <button type="button" class="btn-small btn-cancel" onclick="toggleEditPerdido({{ p.id }}, false)">Cancelar</button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            {% endif %}
+            
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: #777; padding: 30px;">
+                    Nenhum item registrado no momento.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function toggleEditPerdido(id, isEditing) {
+        const rowNormal = document.getElementById(`row-normal-${id}`);
+        const rowEdit = document.getElementById(`row-edit-${id}`);
+
+        if (isEditing) {
+            rowNormal.style.display = 'none';
+            rowEdit.style.display = 'table-row';
+        } else {
+            rowNormal.style.display = 'table-row';
+            rowEdit.style.display = 'none';
+        }
+    }
+</script>
+
+{% endblock %}

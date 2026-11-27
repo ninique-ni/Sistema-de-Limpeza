@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Gestão de Estoque de Produtos</h2>
+
+<!-- FORMULÁRIO DE CADASTRO (Apenas Admin) -->
+{% if role == 'admin' %}
+<div style="background: #111; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #333;">
+    <h3>Cadastrar Novo Produto</h3>
+    <form method="POST" style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <div style="flex: 2; min-width: 200px;">
+            <input type="text" name="produto" placeholder="Nome do Produto (Ex: Detergente)" required>
+        </div>
+        <div style="flex: 1; min-width: 100px;">
+            <input type="number" name="quantidade" placeholder="Qtd Atual" required min="0">
+        </div>
+        <div style="flex: 1; min-width: 100px;">
+            <input type="number" name="minimo" placeholder="Qtd Mínima" required min="1">
+        </div>
+        <button type="submit" class="btn" style="flex: 0 0 auto;">Adicionar ao Estoque</button>
+    </form>
+</div>
+{% endif %}
+
+<!-- TABELA DE PRODUTOS -->
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th style="text-align: center;">Qtd Atual</th>
+                <th style="text-align: center;">Qtd Mínima</th>
+                <th>Status</th>
+                {% if role == 'admin' %}<th style="text-align: center;">Ações Rápidas</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in itens %}
+            <!-- A linha fica com fundo vermelho escuro se estiver abaixo do mínimo -->
+            <tr style="{% if item.quantidade <= item.minimo %}background: rgba(255, 107, 107, 0.05);{% endif %}">
+                <td style="font-weight: bold;">{{ item.produto }}</td>
+                
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; 
+                    color: {% if item.quantidade <= item.minimo %}#ff6b6b{% else %}#4caf50{% endif %};">
+                    {{ item.quantidade }}
+                </td>
+                
+                <td style="text-align: center; color: #777;">{{ item.minimo }}</td>
+                
+                <td>
+                    {% if item.quantidade <= item.minimo %}
+                        <span class="badge bg-pendente">⚠️ Comprar Urgente</span>
+                    {% else %}
+                        <span class="badge bg-concluido">✔️ Estoque OK</span>
+                    {% endif %}
+                </td>
+                
+                {% if role == 'admin' %}
+                <td style="text-align: center; white-space: nowrap;">
+                    <!-- Botões de Ação -->
+                    <a href="{{ url_for('atualizar_estoque', id=item.id, acao='add') }}" class="btn" style="padding: 5px 10px; text-decoration: none; background: #2e7d32;" title="Adicionar 1">+1</a>
+                    
+                    <a href="{{ url_for('atualizar_estoque', id=item.id, acao='sub') }}" class="btn" style="padding: 5px 10px; text-decoration: none; background: #333;" title="Remover 1">-1</a>
+                    
+                    <a href="{{ url_for('atualizar_estoque', id=item.id, acao='del') }}" class="btn" style="padding: 5px 10px; text-decoration: none; background: #ff6b6b;" onclick="return confirm('Excluir este produto do estoque?')" title="Excluir Produto">X</a>
+                </td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 30px; color: #777;">
+                    Nenhum produto cadastrado no estoque.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

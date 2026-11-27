@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Meu Perfil</h2>
+
+<div style="display: flex; gap: 30px; flex-wrap: wrap;">
+    
+    <!-- COLUNA ESQUERDA: DADOS PESSOAIS (SOMENTE LEITURA) -->
+    <div style="flex: 1; min-width: 300px; background: #111; padding: 25px; border-radius: 8px; border: 1px solid #333;">
+        <h3>Meus Dados (Sincronizados com SUAP)</h3>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.9rem;">CJ (Matrícula)</label>
+            <input type="text" value="{{ user.cj }}" disabled 
+                   style="width: 100%; padding: 10px; background: #0a0a0a; border: 1px solid #333; color: #777; border-radius: 6px; cursor: not-allowed;">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.9rem;">E-mail Institucional</label>
+            <input type="email" value="{{ user.email }}" disabled 
+                   style="width: 100%; padding: 10px; background: #0a0a0a; border: 1px solid #333; color: #777; border-radius: 6px; cursor: not-allowed;">
+        </div>
+
+        <!-- AVISO DE SEGURANÇA -->
+        <div style="background: #145a42; border-left: 3px solid #4caf50; padding: 15px; border-radius: 0 4px 4px 0; margin-top: 30px;">
+            <p style="color: #e0e0e0; font-size: 0.85rem; line-height: 1.4;">
+                🔒 <strong>Dados Protegidos:</strong> Seu e-mail e senha são gerenciados diretamente pelo SUAP/IFSP. 
+                Caso precise alterá-los, acesse o portal oficial do IFSP.
+            </p>
+        </div>
+    </div>
+
+    <!-- COLUNA DIREITA: HISTÓRICO DE AGENDAMENTOS -->
+    <div style="flex: 2; min-width: 400px;">
+        <h3>Histórico de Agendamentos</h3>
+        <div class="table-responsive">
+            <table style="width: 100%; font-size: 0.9rem;">
+                <thead>
+                    <tr>
+                        <th>Data do Evento</th>
+                        <th>Local</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in agendamentos %}
+                    <tr>
+                        <td style="color: #f5a623; font-weight: bold;">{{ a.data_hora.replace('T', ' ') }}</td>
+                        <td>{{ a.local }}</td>
+                        <td>
+                            {% if a.status == 'Pendente' %} <span class="badge bg-pendente">Pendente</span> {% endif %}
+                            {% if a.status == 'Aceito' %} <span class="badge bg-andamento">Aceito</span> {% endif %}
+                            {% if a.status == 'Recusado' %} <span class="badge" style="background: rgba(255,107,107,.2); color: #ff6b6b; border: 1px solid #ff6b6b;">Recusado</span> {% endif %}
+                            {% if a.status == 'Em Andamento' %} <span class="badge bg-andamento">Em Andamento</span> {% endif %}
+                            {% if a.status == 'Concluído' %} <span class="badge bg-concluido">Concluído</span> {% endif %}
+                            
+                            {% if a.lida == 0 %}
+                                <span class="badge" style="background: #fff; color: #000; font-size: 0.7rem; margin-left: 5px; font-weight: bold;">Nova Resposta</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center; color: #777; padding: 20px;">Você ainda não fez nenhum agendamento.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Relatório de Limpeza do Ambiente</h2>
+
+<div style="display: flex; gap: 20px; margin-bottom: 30px;">
+    <div style="flex: 1; background: #111; padding: 20px; border-radius: 8px; border-top: 4px solid #007bff; text-align: center;">
+        <h3 style="margin: 0; color: #007bff;">Total de Chamados</h3>
+        <p style="font-size: 2rem; font-weight: bold; margin-top: 10px;">{{ total }}</p>
+    </div>
+    <div style="flex: 1; background: #111; padding: 20px; border-radius: 8px; border-top: 4px solid #f5a623; text-align: center;">
+        <h3 style="margin: 0; color: #f5a623;">Pendentes</h3>
+        <p style="font-size: 2rem; font-weight: bold; margin-top: 10px;">{{ pendentes }}</p>
+    </div>
+    <div style="flex: 1; background: #111; padding: 20px; border-radius: 8px; border-top: 4px solid #4caf50; text-align: center;">
+        <h3 style="margin: 0; color: #4caf50;">Concluídos</h3>
+        <p style="font-size: 2rem; font-weight: bold; margin-top: 10px;">{{ concluidos }}</p>
+    </div>
+</div>
+
+<div style="display: flex; gap: 30px;">
+    <div style="flex: 1;">
+        <h3>Locais com Mais Ocorrências</h3>
+        <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th>Local</th>
+                    <th>Qtd</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in locais %}
+                <tr>
+                    <td style="font-weight: bold;">{{ l.local }}</td>
+                    <td>{{ l.qtd }} vezes</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="2" style="text-align: center;">Sem dados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="flex: 1;">
+        <h3 style="color: #ff6b6b;">Agendamentos Recusados</h3>
+        <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th>Local</th>
+                    <th>Data da Recusa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recusados %}
+                <tr>
+                    <td style="font-weight: bold;">{{ r.local }}</td>
+                    <!-- Proteção contra valores nulos -->
+                    <td style="color: #ff6b6b;">{{ r.data_recusa.replace('T', ' ') if r.data_recusa else 'Sem data registrada' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="2" style="text-align: center;">Nenhum agendamento recusado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

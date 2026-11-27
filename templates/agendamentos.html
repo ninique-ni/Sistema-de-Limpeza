@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .st-pendente { background: rgba(245,166,35,.2); color: #f5a623; border: 1px solid #f5a623; }
+    .st-aceito { background: rgba(0,123,255,.2); color: #007bff; border: 1px solid #007bff; }
+    .st-recusado { background: rgba(255,107,107,.2); color: #ff6b6b; border: 1px solid #ff6b6b; }
+    .st-andamento { background: rgba(156,39,176,.2); color: #e040fb; border: 1px solid #e040fb; }
+    .st-concluido { background: rgba(76,175,80,.2); color: #4caf50; border: 1px solid #4caf50; }
+    
+    .badge-lida { background: #333; color: #aaa; border: 1px solid #555; font-size: 0.7rem; padding: 2px 6px; margin-left: 5px; }
+    .badge-nao-lida { background: #145a42; color: #fff; border: 1px solid #4caf50; font-size: 0.7rem; padding: 2px 6px; margin-left: 5px; font-weight: bold; }
+    
+    .date-inputs { display: none; flex-direction: column; gap: 5px; margin-top: 5px; }
+
+    /* Estilos dos Botões e da Linha de Edição */
+    .btn-small { padding: 6px 12px; border-radius: 6px; border: none; font-size: 0.85rem; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    .btn-edit { background-color: #333; color: #fff; border: 1px solid #555; }
+    .btn-edit:hover { background-color: #444; }
+    .btn-delete { background-color: rgba(255, 107, 107, 0.1); color: #ff6b6b; border: 1px solid #ff6b6b; }
+    .btn-delete:hover { background-color: #ff6b6b; color: #000; }
+    .btn-save { background-color: #145a42; color: #fff; }
+    .btn-cancel { background-color: #555; color: #fff; }
+    
+    .edit-row { display: none; background-color: #1a1a1a; }
+    .edit-row td { padding: 15px; border-bottom: 2px solid #145a42; }
+</style>
+
+<h2>Agendamentos (Café, Limpeza Pesada, etc)</h2>
+
+<!-- FORMULÁRIO DE CRIAÇÃO: Apenas Alunos/Servidores veem -->
+{% if role != 'admin' %}
+<div style="background: #111; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #333;">
+    <h3>Solicitar Novo Agendamento</h3>
+    <form method="POST" action="{{ url_for('agendamentos') }}" style="display: flex; flex-direction: column; gap: 15px;">
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <div style="flex: 2; min-width: 200px;">
+                <input type="text" name="local" placeholder="Local / Evento (Ex: Sala de Reunião)" required style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 6px;">
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+                <input type="datetime-local" name="data_hora" required style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 6px;">
+            </div>
+        </div>
+        <input type="text" name="descricao" placeholder="O que precisa? (Ex: Café para 20 pessoas)" required style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 6px;">
+        <button type="submit" class="btn" style="width: 200px; padding: 12px;">Enviar Solicitação</button>
+    </form>
+</div>
+{% endif %}
+
+<!-- TABELA DE VISUALIZAÇÃO -->
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Data Desejada</th>
+                <th>Local</th>
+                <th>Descrição</th>
+                <th>Solicitante</th>
+                <th>Status</th>
+                <th style="text-align: center;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in agendamentos %}
+            
+            <!-- LINHA NORMAL -->
+            <tr id="row-normal-agendamento-{{ a.id }}">
+                <td style="color: #f5a623; font-weight: bold;">{{ a.data_hora.replace('T', ' ') }}</td>
+                <td style="font-weight: bold;">{{ a.local }}</td>
+                <td>{{ a.descricao }}</td>
+                <td style="color: #4caf50;">{{ a.solicitante }}</td>
+                <td>
+                    {% set status_class = 'st-pendente' %}
+                    {% if a.status == 'Aceito' %}{% set status_class = 'st-aceito' %}{% endif %}
+                    {% if a.status == 'Recusado' %}{% set status_class = 'st-recusado' %}{% endif %}
+                    {% if a.status == 'Em Andamento' %}{% set status_class = 'st-andamento' %}{% endif %}
+                    {% if a.status == 'Concluído' %}{% set status_class = 'st-concluido' %}{% endif %}
+                    
+                    <span class="badge {{ status_class }}">{{ a.status }}</span>
+                    
+                    {% if role != 'admin' %}
+                        {% if a.lida == 1 %}
+                            <span class="badge badge-lida">Lida</span>
+                        {% else %}
+                            <span class="badge badge-nao-lida">Não Lida</span>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if a.status == 'Concluído' and a.data_conclusao %}
+                        <div style="font-size: 0.75rem; color: #4caf50; margin-top: 5px;">Finalizado em: {{ a.data_conclusao.replace('T', ' ') }}</div>
+                    {% endif %}
+                    {% if a.status == 'Recusado' and a.data_recusa %}
+                        <div style="font-size: 0.75rem; color: #ff6b6b; margin-top: 5px;">Recusado em: {{ a.data_recusa.replace('T', ' ') }}</div>
+                    {% endif %}
+                </td>
+                
+                <td style="text-align: center; white-space: nowrap;">
+                    <!-- CONTROLES DA TIA DA LIMPEZA (ADMIN) -->
+                    {% if role == 'admin' %}
+                    <form method="POST" action="{{ url_for('atualizar_agendamento', id=a.id) }}" onsubmit="return validarFormulario(this)">
+                        <select name="status" style="padding: 5px; font-size: 0.85rem; margin-bottom: 5px;" onchange="toggleDates(this)">
+                            <option value="Pendente" {% if a.status == 'Pendente' %}selected{% endif %}>Pendente</option>
+                            <option value="Aceito" {% if a.status == 'Aceito' %}selected{% endif %}>Aceito</option>
+                            <option value="Em Andamento" {% if a.status == 'Em Andamento' %}selected{% endif %}>Em Andamento</option>
+                            <option value="Recusado" {% if a.status == 'Recusado' %}selected{% endif %}>Recusado</option>
+                            <option value="Concluído" {% if a.status == 'Concluído' %}selected{% endif %}>Concluído</option>
+                        </select>
+                        
+                        <div class="date-inputs" id="dates-{{ a.id }}">
+                            <label style="font-size: 0.75rem; color: #aaa;">Data/Hora de Conclusão:</label>
+                            <input type="datetime-local" name="data_conclusao" value="{{ a.data_conclusao or '' }}" style="padding: 5px; font-size: 0.8rem;">
+                            
+                            <label style="font-size: 0.75rem; color: #aaa;">Data/Hora de Recusa:</label>
+                            <input type="datetime-local" name="data_recusa" value="{{ a.data_recusa or '' }}" style="padding: 5px; font-size: 0.8rem;">
+                        </div>
+                        
+                        <button type="submit" class="btn" style="padding: 5px 10px; font-size: 0.85rem; width: 100%; margin-top: 5px;">Atualizar</button>
+                    </form>
+
+                    <!-- CONTROLES DO ALUNO (EDITAR/EXCLUIR) -->
+                    {% else %}
+                    <button class="btn-small btn-edit" onclick="toggleEditAgendamento({{ a.id }}, true)">✏️ Editar</button>
+                    <form method="POST" action="{{ url_for('excluir_agendamento', id=a.id) }}" onsubmit="return confirm('Tem certeza que deseja excluir esta solicitação?');" style="display: inline-block; margin-left: 5px;">
+                        <button type="submit" class="btn-small btn-delete">🗑️ Excluir</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+
+            <!-- LINHA DE EDIÇÃO (Oculta, apenas para o aluno) -->
+            {% if role != 'admin' %}
+            <tr id="row-edit-agendamento-{{ a.id }}" class="edit-row">
+                <td colspan="6">
+                    <form method="POST" action="{{ url_for('editar_agendamento', id=a.id) }}">
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+                            
+                            <div style="flex: 1; min-width: 150px;">
+                                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.85rem;">Editar Local:</label>
+                                <input type="text" name="local" value="{{ a.local }}" required style="width: 100%; padding: 8px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px;">
+                            </div>
+
+                            <div style="flex: 1; min-width: 150px;">
+                                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.85rem;">Editar Data/Hora:</label>
+                                <input type="datetime-local" name="data_hora" value="{{ a.data_hora }}" required style="width: 100%; padding: 8px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px;">
+                            </div>
+                            
+                            <div style="flex: 2; min-width: 200px;">
+                                <label style="display: block; margin-bottom: 5px; color: #b0b0b0; font-size: 0.85rem;">Editar Descrição:</label>
+                                <input type="text" name="descricao" value="{{ a.descricao }}" required style="width: 100%; padding: 8px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px;">
+                            </div>
+                            
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn-small btn-save">Salvar</button>
+                                <button type="button" class="btn-small btn-cancel" onclick="toggleEditAgendamento({{ a.id }}, false)">Cancelar</button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            {% endif %}
+            
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: #777; padding: 30px;">Nenhum agendamento registrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Mostra/Esconde os campos de data do Admin
+    function toggleDates(selectElement) {
+        const form = selectElement.closest('form');
+        const dateInputs = form.querySelector('.date-inputs');
+        if (selectElement.value === 'Concluído' || selectElement.value === 'Recusado') {
+            dateInputs.style.display = 'flex';
+        } else {
+            dateInputs.style.display = 'none';
+        }
+    }
+    document.querySelectorAll('select[name="status"]').forEach(select => { toggleDates(select); });
+
+    // Mostra/Esconde a linha de edição do Aluno
+    function toggleEditAgendamento(id, isEditing) {
+        const rowNormal = document.getElementById(`row-normal-agendamento-${id}`);
+        const rowEdit = document.getElementById(`row-edit-agendamento-${id}`);
+
+        if (isEditing) {
+            rowNormal.style.display = 'none';
+            rowEdit.style.display = 'table-row';
+        } else {
+            rowNormal.style.display = 'table-row';
+            rowEdit.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

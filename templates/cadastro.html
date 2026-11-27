@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 60vh; }
+    .login-box { background: #1a1a1a; padding: 40px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid #333; }
+    .login-box h2 { border: none; margin-bottom: 10px; text-align: center; color: #fff; }
+    .login-box p { color: #888; margin-bottom: 25px; text-align: center; font-size: 0.95rem; }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-box">
+        <h2>Criar Conta</h2>
+        <p>Preencha seus dados institucionais</p>
+        <form method="POST" action="{{ url_for('cadastro') }}">
+            <div class="form-group">
+                <label>Seu CJ (Matrícula)</label>
+                <input type="text" name="cj" required placeholder="Ex: CJ3034782" style="text-transform: uppercase;">
+            </div>
+            <div class="form-group">
+                <label>E-mail Institucional</label>
+                <input type="email" name="email" required placeholder="seu.nome@aluno.ifsp.edu.br">
+            </div>
+            
+            <!-- CAMPO DE SENHA ATUALIZADO -->
+            <div class="form-group">
+                <label>Senha do SUAP</label>
+                <input type="password" name="senha" required placeholder="Digite sua senha do SUAP">
+                <small style="color: #f5a623; display: block; margin-top: 5px; font-size: 0.8rem; line-height: 1.3;">
+                    ⚠️ Atenção: Utilize <strong>exatamente a mesma senha</strong> que você usa para acessar o portal do SUAP/IFSP.
+                </small>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label>Eu sou:</label>
+                <select name="tipo" required>
+                    <option value="Aluno">Aluno</option>
+                    <option value="Servidor">Servidor</option>
+                </select>
+            </div>
+            <button type="submit" class="btn" style="margin-top: 10px;">Cadastrar</button>
+        </form>
+        <div style="text-align: center; margin-top: 15px; font-size: 0.9rem;">
+            <a href="{{ url_for('login') }}" style="color: #4caf50; text-decoration: none;">Já tenho conta. Fazer Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

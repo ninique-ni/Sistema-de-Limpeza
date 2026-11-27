@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2>Solicitar Limpeza</h2>
+    <p style="color: #888; margin-bottom: 25px;">Informe o local e descreva o que precisa ser limpo.</p>
+
+    <form method="POST" action="{{ url_for('reportar') }}" style="background: #111; padding: 30px; border-radius: 8px; border: 1px solid #333;">
+        
+        <div class="form-group">
+            <label>Local do Problema</label>
+            <input type="text" name="local" required placeholder="Ex: Sala 5, Banheiro Bloco A, Pátio...">
+        </div>
+        
+        <div class="form-group">
+            <label>Descrição do Problema</label>
+            <textarea name="descricao" rows="4" required placeholder="Descreva detalhadamente o que está sujo ou precisando de manutenção..."></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button type="submit" class="btn" style="flex: 1;">Enviar Solicitação</button>
+            <a href="{{ url_for('dashboard') }}" class="btn" style="flex: 1; text-decoration: none; text-align: center; background-color: #333;">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

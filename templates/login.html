@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #333; }
+    .tab-btn { flex: 1; padding: 12px; background: none; border: none; color: #888; cursor: pointer; font-size: 1rem; font-weight: bold; border-bottom: 2px solid transparent; transition: 0.3s; }
+    .tab-btn.active { color: #4caf50; border-bottom: 2px solid #4caf50; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 60vh; }
+    .login-box { background: #1a1a1a; padding: 40px; border-radius: 12px; width: 100%; max-width: 420px; border: 1px solid #333; }
+    .login-box h2 { border: none; margin-bottom: 10px; text-align: center; color: #fff; }
+    .login-box p { color: #888; margin-bottom: 25px; text-align: center; font-size: 0.95rem; }
+    .link-cadastro { display: block; text-align: center; margin-top: 20px; font-size: 0.9rem; color: #4caf50; text-decoration: none; }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-box">
+        <h2>Acesso ao Sistema</h2>
+        
+        <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="switchTab('suap')">Aluno / Servidor</button>
+            <button type="button" class="tab-btn" onclick="switchTab('limpeza')">Tia da Limpeza</button>
+        </div>
+
+        <div id="tab-suap" class="tab-content active">
+            <p>Entre com seus dados cadastrados</p>
+            <form method="POST" action="{{ url_for('login') }}">
+                <input type="hidden" name="login_type" value="suap">
+                
+                <div class="form-group">
+                    <label>Seu CJ (Matrícula)</label>
+                    <input type="text" name="cj" required placeholder="Ex: CJ3034782" style="text-transform: uppercase;">
+                </div>
+                
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" name="senha_suap" required placeholder="Sua senha de acesso">
+                </div>
+                
+                <button type="submit" class="btn">Entrar no Sistema</button>
+            </form>
+            
+            <a href="{{ url_for('cadastro') }}" class="link-cadastro">Primeiro acesso? Crie sua conta aqui</a>
+        </div>
+
+        <div id="tab-limpeza" class="tab-content">
+            <p>Acesso restrito à equipe de manutenção</p>
+            <form method="POST" action="{{ url_for('login') }}">
+                <input type="hidden" name="login_type" value="limpeza">
+                <div class="form-group">
+                    <label>Senha de Acesso</label>
+                    <input type="password" name="senha_limpeza" required placeholder="Senha fornecida pela gestão">
+                </div>
+                <button type="submit" class="btn" style="background-color: #333;">Entrar como Limpeza</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        if(tab === 'suap') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('tab-suap').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('tab-limpeza').classList.add('active');
+        }
+    }
+</script>
+{% endblock %}
